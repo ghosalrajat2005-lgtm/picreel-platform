@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}{{ seller.username }} - Profile{% endblock %}
+
+{% block content %}
+<div class="account-shell">
+    <section class="account-header">
+        <div class="account-header__identity">
+            <div class="account-avatar" aria-hidden="true">{{ seller.username|first|upper }}</div>
+            <div class="account-header__meta">
+                <h1>{{ seller.username }}</h1>
+                <p class="mb-2">Trusted marketplace member{% if user == seller %} and seller dashboard owner{% endif %}.</p>
+                <span class="trust-score-chip">Trust Score {{ seller.trust_score }}</span>
+            </div>
+        </div>
+        {% if user == seller %}
+            <a href="{% url 'settings_page' %}" class="btn btn-primary">Edit Profile</a>
+        {% endif %}
+    </section>
+
+    <section class="account-panel">
+        <div class="account-panel__head">
+            <div>
+                <p class="section-heading__eyebrow">Listings</p>
+                <h2 class="account-page-title">{% if user == seller %}My Listings{% else %}Listings by {{ seller.username }}{% endif %}</h2>
+            </div>
+            {% if user == seller %}
+                <a href="{% url 'listing_create' %}" class="btn btn-secondary">Add Listing</a>
+            {% endif %}
+        </div>
+
+        {% if listings %}
+            <div class="seller-spotlight-grid">
+                {% for listing in listings %}
+                    <article class="seller-spotlight">
+                        <div class="seller-spotlight__media">
+                            {% if listing.primary_image and listing.primary_image.image_url %}
+                                <img src="{{ listing.primary_image.image_url }}" alt="{{ listing.title }}">
+                            {% else %}
+                                <div class="account-muted">No image</div>
+                            {% endif %}
+                        </div>
+                        <div class="seller-spotlight__body">
+                            <h3 class="seller-spotlight__title">{{ listing.title }}</h3>
+                            <p class="mb-2">₹{{ listing.price }} • {{ listing.views }} views</p>
+                            <div class="seller-spotlight__actions">
+                                <a href="{% url 'listing_detail' listing.id %}" class="btn btn-primary btn-sm">View Listing</a>
+                                {% if user == seller %}
+                                    <span class="status-pill {% if listing.status == 'in_deal' %}status-pill--pending{% else %}status-pill--delivered{% endif %}">
+                                        {% if listing.status == 'in_deal' %}In Deal{% else %}Active{% endif %}
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="account-list-card">
+                <h3 class="mb-1">No active listings right now</h3>
+                <p class="mb-0">This profile will feel more alive once listings are added to the marketplace.</p>
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

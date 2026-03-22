@@ -1,0 +1,10 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title id="title">DealForge icon dark</title>
+  <desc id="desc">Abstract DealForge app icon with forged deal symbol and flame for dark backgrounds.</desc>
+  <rect width="512" height="512" rx="128" fill="#111111"/>
+  <rect x="96" y="96" width="320" height="320" rx="84" fill="#F5EFE6"/>
+  <path d="M155 149C155 134.088 167.088 122 182 122H264.921C272.083 122 278.952 124.845 284.016 129.909L314.092 159.984C319.155 165.048 322 171.917 322 179.079V330C322 344.912 309.912 357 295 357H182C167.088 357 155 344.912 155 330V149Z" fill="#171717"/>
+  <path d="M266 123V157C266 169.15 275.85 179 288 179H322" stroke="#F5EFE6" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M229.904 166C206.805 189.216 203.655 218.441 219.079 239.201C227.867 227.287 242.649 218.767 259.5 216.4C249.475 232.237 250.699 251.225 264.236 264.706C281.692 282.04 310.302 281.978 327.696 264.584C345.107 247.173 345.107 218.945 327.696 201.534C322.298 196.136 315.848 192.412 308.987 190.361C307.511 202.251 301.028 213.473 289.803 221.673C290.134 200.162 281.262 179.373 264.479 163.897L253.748 194.854L229.904 166Z" fill="#FF6A00"/>
+  <path d="M197 357H293" stroke="#F5EFE6" stroke-width="16" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}My Account - PICREEL{% endblock %}
+
+{% block content %}
+<div class="account-shell">
+    <section class="account-header">
+        <div class="account-header__identity">
+            <div class="account-avatar" aria-hidden="true">{{ user.username|first|upper }}</div>
+            <div class="account-header__meta">
+                <h1>{{ user.get_full_name|default:user.username }}</h1>
+                <p class="mb-2">{{ user.email|default:"Your PICREEL marketplace identity" }}</p>
+                <span class="trust-score-chip">Trust Score {{ user.trust_score }}</span>
+            </div>
+        </div>
+        <a href="{% url 'settings_page' %}" class="btn btn-primary">Edit Profile</a>
+    </section>
+
+    <section class="account-summary-grid">
+        <article class="account-summary-card">
+            <span>Orders</span>
+            <strong>{{ orders_count }}</strong>
+        </article>
+        <article class="account-summary-card">
+            <span>Saved Items</span>
+            <strong>{{ wishlist_count }}</strong>
+        </article>
+        <article class="account-summary-card">
+            <span>My Listings</span>
+            <strong>{{ active_listings_count }}</strong>
+        </article>
+        <article class="account-summary-card">
+            <span>Saved Addresses</span>
+            <strong>{{ saved_addresses|length }}</strong>
+        </article>
+    </section>
+
+    <section class="account-panel">
+        <div class="account-panel__head">
+            <div>
+                <p class="section-heading__eyebrow">Account Dashboard</p>
+                <h2 class="account-page-title">Your Personal Space</h2>
+            </div>
+        </div>
+        <div class="account-dashboard-grid">
+            <a class="account-dashboard-card" href="{% url 'order_history' %}">
+                <span class="account-dashboard-card__icon">📦</span>
+                <h3>My Orders</h3>
+                <p>Track delivered, pending, and cancelled purchases in one place.</p>
+            </a>
+            <a class="account-dashboard-card" href="{% url 'addresses_page' %}">
+                <span class="account-dashboard-card__icon">📍</span>
+                <h3>Saved Addresses</h3>
+                <p>Keep home and office delivery details ready for checkout.</p>
+            </a>
+            <a class="account-dashboard-card" href="{% url 'payments_page' %}">
+                <span class="account-dashboard-card__icon">💳</span>
+                <h3>Payment Methods</h3>
+                <p>Review saved cards and make your next purchase faster.</p>
+            </a>
+            <a class="account-dashboard-card" href="{% url 'wishlist_list' %}">
+                <span class="account-dashboard-card__icon">❤️</span>
+                <h3>Wishlist</h3>
+                <p>Compare your favorite products without losing them.</p>
+            </a>
+            <a class="account-dashboard-card" href="{% url 'seller_profile' user.username %}">
+                <span class="account-dashboard-card__icon">📦</span>
+                <h3>My Listings</h3>
+                <p>Jump into your seller storefront and review active inventory.</p>
+            </a>
+            <a class="account-dashboard-card" href="{% url 'settings_page' %}">
+                <span class="account-dashboard-card__icon">⚙️</span>
+                <h3>Account Settings</h3>
+                <p>Manage profile preferences, notifications, and security habits.</p>
+            </a>
+        </div>
+    </section>
+
+    <section class="account-panel">
+        <div class="account-panel__head">
+            <div>
+                <p class="section-heading__eyebrow">Quick View</p>
+                <h2 class="account-page-title">Recent Wishlist</h2>
+            </div>
+            <a href="{% url 'wishlist_list' %}" class="section-heading__link">View All</a>
+        </div>
+        {% if wishlist_listings %}
+            <div class="wishlist-grid">
+                {% for listing in wishlist_listings %}
+                            <article class="wishlist-item-card">
+                                <div class="wishlist-item-card__media">
+                            {% if listing.primary_image and listing.primary_image.image_url %}
+                                <img src="{{ listing.primary_image.image_url }}" alt="{{ listing.title }}">
+                            {% else %}
+                                <div class="account-muted">No image</div>
+                            {% endif %}
+                                </div>
+                        <div class="wishlist-item-card__body">
+                            <h3 class="wishlist-item-card__title">{{ listing.title }}</h3>
+                            <p>₹{{ listing.price }} by {{ listing.seller.username }}</p>
+                            <div class="wishlist-item-card__actions">
+                                <a href="{% url 'listing_detail' listing.id %}" class="btn btn-primary btn-sm">Open</a>
+                                <a href="{% url 'seller_profile' listing.seller.username %}" class="btn btn-secondary btn-sm">Seller</a>
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="account-list-card">
+                <h3 class="mb-1">No saved items yet</h3>
+                <p class="mb-0">Wishlist products you like so your account starts feeling personalized.</p>
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

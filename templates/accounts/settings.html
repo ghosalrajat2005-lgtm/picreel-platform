@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Account Settings - PICREEL{% endblock %}
+
+{% block content %}
+<div class="account-shell">
+    <section class="account-panel">
+        <div class="account-panel__head">
+            <div>
+                <p class="section-heading__eyebrow">Preferences</p>
+                <h1 class="account-page-title">Account Settings</h1>
+                <p class="account-page-subtitle mb-0">Control profile, security, and personal experience from one hub.</p>
+            </div>
+        </div>
+
+        <div class="settings-stack">
+            <article class="settings-option">
+                <div>
+                    <h3 class="mb-1">Profile Information</h3>
+                    <p class="mb-0">Update avatar, name, contact details, and seller identity preferences.</p>
+                </div>
+                <button class="btn btn-secondary btn-sm" type="button">Edit</button>
+            </article>
+            <article class="settings-option">
+                <div>
+                    <h3 class="mb-1">Addresses</h3>
+                    <p class="mb-0">{{ saved_addresses_count }} saved addresses available for faster checkout and pickup coordination.</p>
+                </div>
+                <a href="{% url 'addresses_page' %}" class="btn btn-secondary btn-sm">Manage</a>
+            </article>
+            <article class="settings-option">
+                <div>
+                    <h3 class="mb-1">Payment Methods</h3>
+                    <p class="mb-0">{{ payment_methods_count }} payment methods saved in your wallet UI.</p>
+                </div>
+                <a href="{% url 'payments_page' %}" class="btn btn-secondary btn-sm">Manage</a>
+            </article>
+            <article class="settings-option">
+                <div>
+                    <h3 class="mb-1">Notifications</h3>
+                    <p class="mb-0">Keep alerts on for chats, wishlist changes, deal confirmations, and trust-related updates.</p>
+                </div>
+                <button class="btn btn-secondary btn-sm" type="button">Review</button>
+            </article>
+            <article class="settings-option">
+                <div>
+                    <h3 class="mb-1">Session Access</h3>
+                    <p class="mb-0">Use the profile dropdown or logout control whenever you want to leave your account securely.</p>
+                </div>
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary btn-sm">Logout</button>
+                </form>
+            </article>
+        </div>
+    </section>
+</div>
+{% endblock %}

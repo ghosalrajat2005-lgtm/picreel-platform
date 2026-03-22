@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}PICREEL Marketplace{% endblock %}
+{% block body_class %}marketplace-body{% endblock %}
+{% block page_shell_class %}marketplace-shell{% endblock %}
+
+{% block content %}
+<div class="marketplace-page" data-marketplace-app>
+    <section class="hero-carousel" aria-label="Featured marketplace promotions">
+        <div class="hero-carousel__viewport" data-carousel-track>
+            <article class="hero-slide hero-slide--ember is-active" data-slide>
+                <div class="hero-slide__content">
+                    <p class="hero-slide__eyebrow">Mega Sale</p>
+                    <h1>Discover <span class="hero-gradient-text">Smart Deals</span></h1>
+                    <p>Explore premium listings, trusted sellers, and real-time deal discovery on PICREEL.</p>
+                    <div class="hero-slide__actions">
+                        <a href="#trending-section" class="btn btn-primary btn-lg">Shop Now</a>
+                        <span class="hero-slide__meta">{{ total_listings_count }} live picks on PICREEL</span>
+                    </div>
+                </div>
+                <div class="hero-slide__visual">
+                    <div class="hero-metric-card">
+                        <strong>Live Listings</strong>
+                        <span>Everything here is pulled directly from the Django marketplace database.</span>
+                    </div>
+                    <div class="hero-pill-cluster">
+                        <span>Trending</span>
+                        <span>Deals</span>
+                        <span>Premium</span>
+                    </div>
+                </div>
+            </article>
+
+            <article class="hero-slide hero-slide--ocean" data-slide>
+                <div class="hero-slide__content">
+                    <p class="hero-slide__eyebrow">Weekend Rush</p>
+                    <h1>Upgrade Your Setup</h1>
+                    <p>Browse the newest marketplace inventory, compare prices, and jump into seller chats without leaving the product experience.</p>
+                    <div class="hero-slide__actions">
+                        <a href="#premium-section" class="btn btn-primary btn-lg">Shop Now</a>
+                        <span class="hero-slide__meta">Real products, real sellers, real conversations</span>
+                    </div>
+                </div>
+                <div class="hero-slide__visual">
+                    <div class="hero-metric-card">
+                        <strong>Premium Picks</strong>
+                        <span>High-value listings surfaced from the real inventory already in your database.</span>
+                    </div>
+                    <div class="hero-pill-cluster">
+                        <span>Reliable</span>
+                        <span>Modern</span>
+                        <span>Dynamic</span>
+                    </div>
+                </div>
+            </article>
+
+            <article class="hero-slide hero-slide--citrus" data-slide>
+                <div class="hero-slide__content">
+                    <p class="hero-slide__eyebrow">Smart Savings</p>
+                    <h1>Explore What’s New</h1>
+                    <p>Every lane below is rendered by Django template loops using the real `Listing` model, while preserving the existing marketplace UI.</p>
+                    <div class="hero-slide__actions">
+                        <a href="#new-section" class="btn btn-primary btn-lg">Shop Now</a>
+                        <span class="hero-slide__meta">No static product arrays, no fake JSON, no dummy cards</span>
+                    </div>
+                </div>
+                <div class="hero-slide__visual">
+                    <div class="hero-metric-card">
+                        <strong>Database Powered</strong>
+                        <span>Listings, images, seller info, and detail pages are all real Django data.</span>
+                    </div>
+                    <div class="hero-pill-cluster">
+                        <span>Real</span>
+                        <span>Fast</span>
+                        <span>Clickable</span>
+                    </div>
+                </div>
+            </article>
+        </div>
+
+        <div class="hero-carousel__controls">
+            <button class="hero-carousel__arrow" type="button" data-carousel-prev aria-label="Previous banner">‹</button>
+            <div class="hero-carousel__dots" data-carousel-dots aria-label="Carousel navigation"></div>
+            <button class="hero-carousel__arrow" type="button" data-carousel-next aria-label="Next banner">›</button>
+        </div>
+    </section>
+
+    <section class="market-status-bar">
+        <div class="market-status-card">
+            <span class="market-status-card__label">Live catalog</span>
+            <strong>{{ total_listings_count }} products</strong>
+        </div>
+        <div class="market-status-card">
+            <span class="market-status-card__label">Search</span>
+            <strong>{% if filters.q %}{{ filters.q }}{% else %}Everything{% endif %}</strong>
+        </div>
+        <div class="market-status-card">
+            <span class="market-status-card__label">Marketplace</span>
+            <strong>{% if total_listings_count %}Real inventory{% else %}Awaiting listings{% endif %}</strong>
+        </div>
+    </section>
+
+    <section class="category-rail" id="market-categories" aria-labelledby="categoryRailTitle">
+        <div class="section-heading section-heading--tight">
+            <div>
+                <p class="section-heading__eyebrow">Browse Fast</p>
+                <h2 id="categoryRailTitle">Shop By Section</h2>
+            </div>
+            <a href="#trending-section" class="category-reset">Jump To Products</a>
+        </div>
+        <div class="category-rail__scroll">
+            <a class="category-chip category-chip--trending is-active" href="#trending-section">
+                <span class="category-chip__icon" aria-hidden="true">🔥</span>
+                <span class="category-chip__label">Trending</span>
+            </a>
+            <a class="category-chip category-chip--deals" href="#deals-section">
+                <span class="category-chip__icon" aria-hidden="true">⚡</span>
+                <span class="category-chip__label">Deals</span>
+            </a>
+            <a class="category-chip category-chip--new" href="#new-section">
+                <span class="category-chip__icon" aria-hidden="true">🆕</span>
+                <span class="category-chip__label">New</span>
+            </a>
+            <a class="category-chip category-chip--premium" href="#premium-section">
+                <span class="category-chip__icon" aria-hidden="true">💎</span>
+                <span class="category-chip__label">Premium</span>
+            </a>
+        </div>
+    </section>
+
+    <section class="market-search-summary">
+        <div>
+            <h3>{% if filters.q %}Showing results for "{{ filters.q }}"{% else %}Showing all marketplace picks{% endif %}</h3>
+            <p>
+                {% if total_listings_count %}
+                    Every product card below comes directly from your Django `Listing` model.
+                {% else %}
+                    No products available yet. Add the first listing to bring the marketplace to life.
+                {% endif %}
+            </p>
+        </div>
+        <a href="{% if user.is_authenticated %}{% url 'listing_create' %}{% else %}{% url 'login' %}{% endif %}" class="btn btn-secondary">
+            {% if user.is_authenticated %}Create Listing{% else %}Start Selling{% endif %}
+        </a>
+    </section>
+
+    {% include "listings/partials/product_lane.html" with lane_id="trending-section" eyebrow="Hot Right Now" title="🔥 Trending" listings=trending_listings empty_title="No trending products yet" empty_copy="As live listings gain views, they will appear here." %}
+    {% include "listings/partials/product_lane.html" with lane_id="deals-section" eyebrow="Worth Grabbing" title="⚡ Deals" listings=deal_listings empty_title="No deal-worthy products yet" empty_copy="Lower-priced listings will start filling this lane as inventory grows." %}
+    {% include "listings/partials/product_lane.html" with lane_id="new-section" eyebrow="Just Arrived" title="🆕 New" listings=new_listings empty_title="No new products yet" empty_copy="Freshly created listings will show up here automatically." %}
+    {% include "listings/partials/product_lane.html" with lane_id="premium-section" eyebrow="Editor Curated" title="💎 Premium" listings=premium_listings empty_title="No premium products yet" empty_copy="Higher-value listings will appear here once sellers add them." %}
+</div>
+{% endblock %}

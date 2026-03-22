@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Notifications - PICREEL{% endblock %}
+
+{% block content %}
+<style>
+    .notifications-shell {
+        display: grid;
+        gap: 1rem;
+        max-width: 960px;
+        margin: 0 auto;
+    }
+    .notifications-list {
+        display: grid;
+        gap: 0.85rem;
+    }
+    .notification-card,
+    .notification-item,
+    .alert,
+    .list-group-item,
+    .bg-light,
+    .alert-light,
+    .list-group-item-light {
+        padding: 1.1rem 1.15rem;
+        border-radius: 24px;
+        background: #17171A !important;
+        color: #E5E7EB !important;
+        border: 1px solid #2A2A2E !important;
+        box-shadow: none !important;
+    }
+    .notification-card.is-unread {
+        background: #17171A !important;
+        border-color: #2A2A2E !important;
+    }
+    .notification-card *,
+    .notification-item *,
+    .alert * {
+        color: #A1A1AA !important;
+    }
+    .notification-card strong,
+    .notification-item strong,
+    .alert strong {
+        color: #E5E7EB !important;
+    }
+    .notification-card:hover,
+    .notification-item:hover {
+        background: #1F1F23 !important;
+    }
+    .notification-card__row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+    .notification-card__row p {
+        margin: 0;
+    }
+    .notification-card__time {
+        color: #A1A1AA !important;
+        white-space: nowrap;
+        font-size: 0.9rem;
+    }
+</style>
+
+<div class="notifications-shell">
+    <div class="account-panel__head">
+        <div>
+            <p class="section-heading__eyebrow">Alerts</p>
+            <h1 class="account-page-title">Notifications</h1>
+            <p class="account-page-subtitle mb-0">Order updates, payment confirmations, and delivery status changes show up here.</p>
+        </div>
+        <form method="post" action="{% url 'notifications' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-secondary">Mark All as Read</button>
+        </form>
+    </div>
+
+    {% if notifications %}
+        <div class="notifications-list">
+            {% for notification in notifications %}
+                <article class="notification-card {% if not notification.is_read %}is-unread{% endif %}">
+                    <div class="notification-card__row">
+                        <div>
+                            <p><strong>{{ notification.message }}</strong></p>
+                        </div>
+                        <span class="notification-card__time">{{ notification.created_at|timesince }} ago</span>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-state__art">🔔</div>
+            <h3>No notifications yet</h3>
+            <p>When your orders move through payment and shipping, updates will appear here.</p>
+            <a href="{% url 'listing_list' %}" class="btn btn-primary">Browse Marketplace</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Fake Payment - PICREEL{% endblock %}
+
+{% block content %}
+<style>
+    .payment-shell {
+        display: grid;
+        gap: 1rem;
+        max-width: 960px;
+        margin: 0 auto;
+    }
+    .payment-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(280px, 0.75fr);
+        gap: 1rem;
+    }
+    .payment-card,
+    .payment-summary {
+        padding: 1.3rem;
+    }
+    .payment-copy {
+        margin: 0;
+        color: var(--muted);
+    }
+    .payment-items {
+        display: grid;
+        gap: 0.8rem;
+    }
+    .payment-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.95rem 1rem;
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.75);
+        border: 1px solid rgba(120, 113, 108, 0.12);
+    }
+    .payment-item p {
+        margin: 0.22rem 0 0;
+        color: var(--muted);
+    }
+    .payment-summary-card {
+        display: grid;
+        gap: 0.9rem;
+        padding: 1rem;
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.78);
+        border: 1px solid rgba(120, 113, 108, 0.12);
+    }
+    .payment-summary-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+    @media (max-width: 900px) {
+        .payment-layout {
+            grid-template-columns: 1fr;
+        }
+        .payment-item {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+</style>
+
+<div class="payment-shell">
+    <div class="account-panel__head">
+        <div>
+            <p class="section-heading__eyebrow">Fake Checkout</p>
+            <h1 class="account-page-title">Complete Payment For Order #{{ order.id }}</h1>
+            <p class="account-page-subtitle mb-0">This is a fake gateway for demo purposes. Clicking the button will mark the order as paid.</p>
+        </div>
+        <a href="{% url 'order_history' %}" class="btn btn-secondary">Back to Orders</a>
+    </div>
+
+    <div class="payment-layout">
+        <section class="surface-panel payment-card">
+            <div class="payment-items">
+                {% for item in order.items.all %}
+                    <article class="payment-item">
+                        <div>
+                            <strong>{{ item.title }}</strong>
+                            <p>Quantity: {{ item.quantity }}</p>
+                        </div>
+                        <strong>₹{{ item.price|floatformat:2 }}</strong>
+                    </article>
+                {% endfor %}
+            </div>
+        </section>
+
+        <aside class="surface-panel payment-summary">
+            <div class="payment-summary-card">
+                <p class="section-heading__eyebrow">Order Summary</p>
+                <div class="payment-summary-row">
+                    <span>Status</span>
+                    <strong>{{ order.get_status_display }}</strong>
+                </div>
+                <div class="payment-summary-row">
+                    <span>Payment</span>
+                    <strong>{% if order.is_paid %}Paid{% else %}Pending{% endif %}</strong>
+                </div>
+                <div class="payment-summary-row">
+                    <span>Total</span>
+                    <strong>₹{{ order.total_price|floatformat:2 }}</strong>
+                </div>
+                <p class="payment-copy">Method: {{ order.payment_method }}</p>
+
+                {% if order.is_paid %}
+                    <a href="{% url 'order_success' %}" class="btn btn-primary w-100">View Success Page</a>
+                {% else %}
+                    <form method="post" action="{% url 'fake_payment' order.id %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="payment_method" value="Fake Payment Gateway">
+                        <button type="submit" class="btn btn-primary w-100">Pay Now (Fake)</button>
+                    </form>
+                {% endif %}
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}

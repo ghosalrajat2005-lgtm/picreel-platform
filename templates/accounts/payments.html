@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Payment Methods - PICREEL{% endblock %}
+
+{% block content %}
+<div class="account-shell">
+    <section class="account-panel">
+        <div class="account-panel__head">
+            <div>
+                <p class="section-heading__eyebrow">Payments</p>
+                <h1 class="account-page-title">Saved Payment Methods</h1>
+                <p class="account-page-subtitle mb-0">Premium wallet-style UI for your saved cards.</p>
+            </div>
+            <button class="btn btn-primary" type="button">Add New Method</button>
+        </div>
+
+        <div class="account-list">
+            {% for method in payment_methods %}
+                <article class="account-list-card payment-card">
+                    <div class="payment-card__top">
+                        <div class="d-flex gap-2 align-items-center">
+                            <span class="payment-brand-chip">{{ method.brand }}</span>
+                            {% if method.is_default %}
+                                <span class="payment-brand-chip payment-default-chip">Default</span>
+                            {% endif %}
+                        </div>
+                        <button class="btn btn-secondary btn-sm" type="button">Manage</button>
+                    </div>
+                    <div class="payment-card__number">•••• •••• •••• {{ method.last4 }}</div>
+                    <p class="mb-1">{{ method.holder }}</p>
+                    <p class="mb-0">Expires {{ method.expiry }}</p>
+                </article>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+<section class="product-lane product-lane--spaced" id="{{ lane_id }}">
+    <div class="section-heading">
+        <div>
+            <p class="section-heading__eyebrow">{{ eyebrow }}</p>
+            <h2>{{ title }}</h2>
+        </div>
+        <a href="#market-categories" class="section-heading__link">View All</a>
+    </div>
+    
+    <div class="elite-grid">
+        {% for listing in listings %}
+            <article class="card">
+                <!-- IMAGE -->
+                <a href="{% url 'listing_detail' listing.id %}" class="listing-card-link">
+                    <div class="card-img">
+                        {% if listing.primary_image and listing.primary_image.image_url %}
+                            <img src="{{ listing.primary_image.image_url }}" alt="{{ listing.title }}" loading="lazy">
+                        {% else %}
+                            <div class="card-img__placeholder">No image</div>
+                        {% endif %}
+                        
+                        <!-- TOP BADGES -->
+                        <span class="badge {% if listing.status == 'in_deal' %}sold{% elif lane_id == 'deals-section' %}deal{% elif lane_id == 'new-section' %}new{% else %}trending{% endif %}">
+                            {% if listing.status == 'in_deal' %}Sold{% elif lane_id == 'deals-section' %}Deal{% elif lane_id == 'new-section' %}New{% else %}Trending{% endif %}
+                        </span>
+                        
+                        <!-- WISHLIST -->
+                        <span class="heart {% if listing.id in wishlisted_ids %}is-active{% endif %}" onclick="event.preventDefault(); toggleWishlist(this, {{ listing.id }});" aria-label="Toggle wishlist">
+                            {% if listing.id in wishlisted_ids %}❤️{% else %}🤍{% endif %}
+                        </span>
+                    </div>
+                </a>
+                
+                <!-- CONTENT SECTION -->
+                <div class="card-body">
+                    <a href="{% url 'listing_detail' listing.id %}" class="card-title-link">
+                        <h3 class="title">{{ listing.title }}</h3>
+                    </a>
+                    <div class="card-seller">
+                        ⭐ {{ listing.seller.username }}
+                    </div>
+                    
+                    <!-- ACTION ROW -->
+                    <div class="card-footer">
+                        <div class="card-price-row">
+                            <div class="price">₹{{ listing.price }}</div>
+                            {% if lane_id == 'deals-section' %}
+                                <div class="old-price">₹{{ listing.price|add:"500" }}</div>
+                            {% endif %}
+                        </div>
+                        <a href="{% url 'listing_detail' listing.id %}" class="view-btn">
+                            {% if listing.status == 'in_deal' %}View{% else %}Buy{% endif %}
+                        </a>
+                    </div>
+                </div>
+            </article>
+        {% empty %}
+            <div class="empty-lane empty-lane--full">
+                <div class="empty-state">
+                    <strong>{{ empty_title }}</strong>
+                    <p class="mb-0">{{ empty_copy }}</p>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+<script>
+    if (typeof window.toggleWishlist !== 'function') {
+        window.toggleWishlist = function(element, listingId) {
+            const isActive = element.classList.toggle('is-active');
+            element.innerHTML = isActive ? '❤️' : '🤍';
+            
+            // Assuming CSRF token exists on the page (e.g. anywhere in a form)
+            const csrfInput = document.querySelector('[name=csrfmiddlewaretoken]');
+            if(csrfInput && listingId) {
+                fetch(`/listings/${listingId}/toggle-wishlist/`, {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': csrfInput.value, 'X-Requested-With': 'XMLHttpRequest' }
+                }).catch(e => console.error('Wishlist toggle request failed:', e));
+            }
+        };
+    }
+</script>

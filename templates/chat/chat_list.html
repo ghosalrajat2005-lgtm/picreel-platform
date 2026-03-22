@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Chats - PICREEL{% endblock %}
+
+{% block content %}
+<div class="account-shell">
+    <section class="account-panel">
+        <div class="account-panel__head">
+            <div>
+                <p class="section-heading__eyebrow">Messages</p>
+                <h1 class="account-page-title">Your Conversations</h1>
+                <p class="account-page-subtitle mb-0">Negotiations should feel instant, clear, and trustworthy.</p>
+            </div>
+        </div>
+
+        <div class="chat-list-shell">
+            {% for chat in chats %}
+                <a href="{% url 'chat_room' chat.id %}" class="chat-thread-card">
+                    <div class="chat-avatar" aria-hidden="true">
+                        {% if request.user == chat.buyer %}{{ chat.seller.username|first|upper }}{% else %}{{ chat.buyer.username|first|upper }}{% endif %}
+                    </div>
+                    <div class="chat-thread-card__meta">
+                        <h2 class="chat-list-title">{{ chat.listing.title }}</h2>
+                        <p>
+                            {% if request.user == chat.buyer %}
+                                Chat with {{ chat.seller.username }} • Seller
+                            {% else %}
+                                Chat with {{ chat.buyer.username }} • Buyer
+                            {% endif %}
+                        </p>
+                    </div>
+                    <span class="status-pill status-pill--pending">{{ chat.created_at|date:"M d" }}</span>
+                </a>
+            {% empty %}
+                <div class="empty-state">
+                    <div class="empty-state__art">💬</div>
+                    <h3>No active chats yet</h3>
+                    <p>Start a conversation from any product page and the app will feel instantly more alive.</p>
+                    <a href="{% url 'listing_list' %}" class="btn btn-primary">Browse Marketplace</a>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+
+{% block title %}Cart - PICREEL{% endblock %}
+
+{% block content %}
+<style>
+    .cart-shell {
+        display: grid;
+        gap: 1.2rem;
+    }
+    .cart-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(300px, 0.72fr);
+        gap: 1.1rem;
+    }
+    .cart-list,
+    .cart-summary {
+        padding: 1.3rem;
+    }
+    .cart-items {
+        display: grid;
+        gap: 1rem;
+    }
+    .cart-item {
+        display: grid;
+        grid-template-columns: 112px 1fr auto;
+        gap: 1rem;
+        align-items: center;
+        padding: 1rem;
+        border-radius: 28px;
+        background: var(--bg-card);
+        border: 1px solid var(--border-soft);
+        box-shadow: var(--shadow-sm);
+    }
+    .cart-item__media {
+        width: 112px;
+        height: 112px;
+        border-radius: 20px;
+        overflow: hidden;
+        background: linear-gradient(180deg, var(--bg-soft) 0%, var(--bg-card) 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .cart-item__media img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        padding: 0.75rem;
+    }
+    .cart-item__title {
+        margin: 0;
+        font-size: 1.08rem;
+        font-weight: 800;
+    }
+    .cart-item__meta {
+        color: var(--text-secondary);
+        margin-top: 0.35rem;
+    }
+    .cart-item__line-total {
+        margin: 0.45rem 0 0;
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 1.2rem;
+        color: var(--text-primary);
+    }
+    .cart-item__price {
+        margin: 0.35rem 0 0;
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 1rem;
+        color: var(--text-secondary);
+    }
+    .cart-item__actions {
+        display: grid;
+        justify-items: end;
+        gap: 0.55rem;
+    }
+    .cart-summary__card {
+        display: grid;
+        gap: 1rem;
+        padding: 1.15rem;
+        border-radius: 28px;
+        background: var(--bg-card);
+        border: 1px solid var(--border-soft);
+    }
+    .cart-summary__eyebrow {
+        margin: 0;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        font-size: 0.74rem;
+        font-weight: 800;
+        color: var(--text-muted);
+    }
+    .cart-summary__row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+    .cart-summary__copy {
+        margin: 0;
+        color: var(--text-secondary);
+    }
+    .cart-total {
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 1.5rem;
+    }
+    .cart-item__badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 30px;
+        padding: 0 0.7rem;
+        border-radius: 999px;
+        background: rgba(255, 106, 0, 0.12);
+        color: var(--accent);
+        font-size: 0.78rem;
+        font-weight: 800;
+        border: 1px solid rgba(255, 106, 0, 0.2);
+    }
+    .cart-empty {
+        padding: 2.2rem;
+    }
+    @media (max-width: 900px) {
+        .cart-layout {
+            grid-template-columns: 1fr;
+        }
+        .cart-item {
+            grid-template-columns: 1fr;
+        }
+        .cart-item__actions {
+            justify-items: stretch;
+        }
+    }
+</style>
+
+<div class="cart-shell">
+    <div class="account-panel__head">
+        <div>
+            <p class="section-heading__eyebrow">Shopping Cart</p>
+            <h1 class="account-page-title">Your Cart</h1>
+            <p class="account-page-subtitle mb-0">Everything you add stays in your session, so you can keep browsing and come back anytime.</p>
+        </div>
+    </div>
+
+    {% if cart_items %}
+        <div class="cart-layout">
+            <section class="surface-panel cart-list">
+                <div class="cart-items">
+                    {% for item in cart_items %}
+                        <article class="cart-item">
+                            <div class="cart-item__media">
+                                {% if item.image %}
+                                    <img src="{{ item.image }}" alt="{{ item.title }}">
+                                {% else %}
+                                    <div class="account-muted">No image</div>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <h2 class="cart-item__title">{{ item.title }}</h2>
+                                <p class="cart-item__meta">Price: ₹{{ item.price|floatformat:2 }} x {{ item.quantity }}</p>
+                                <p class="cart-item__line-total">₹{{ item.line_total|floatformat:2 }}</p>
+                                <p class="cart-item__price">Session quantity: {{ item.quantity }}</p>
+                            </div>
+                            <div class="cart-item__actions">
+                                <span class="cart-item__badge">Qty {{ item.quantity }}</span>
+                                <form method="post" action="{% url 'remove_from_cart' item.listing_id %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{% url 'cart_view' %}">
+                                    <button type="submit" class="btn btn-secondary btn-sm">Remove</button>
+                                </form>
+                                <a href="{% url 'listing_detail' item.listing_id %}" class="btn btn-primary btn-sm">View Product</a>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <aside class="surface-panel cart-summary">
+                <div class="cart-summary__card order-summary">
+                    <p class="cart-summary__eyebrow">Order Summary</p>
+                    <p class="cart-summary__copy">A quick snapshot of what is currently stored in your cart session.</p>
+                    <div class="cart-summary__row">
+                        <span>Total Items</span>
+                        <strong>{{ total_items }}</strong>
+                    </div>
+                    <div class="cart-summary__row">
+                        <span>Total Price</span>
+                        <strong class="cart-total">₹{{ total_price|floatformat:2 }}</strong>
+                    </div>
+                    <a href="{% url 'listing_list' %}" class="btn btn-secondary w-100">Continue Shopping</a>
+                    {% if user.is_authenticated %}
+                        <form method="post" action="{% url 'place_order' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary w-100">Place Order</button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'login' %}?next={% url 'cart_view' %}" class="btn btn-primary w-100">Login to Place Order</a>
+                    {% endif %}
+                </div>
+            </aside>
+        </div>
+    {% else %}
+        <div class="empty-state cart-empty">
+            <div class="empty-state__art">🛒</div>
+            <h3>Your cart is empty</h3>
+            <p>Add products from the marketplace and they will appear here with quantity, pricing, and a quick summary.</p>
+            <a href="{% url 'listing_list' %}" class="btn btn-primary">Browse Products</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

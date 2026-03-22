@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Deal Details - PICREEL{% endblock %}
+
+{% block content %}
+<div class="account-shell">
+    <section class="account-panel account-panel--wide">
+        <div class="account-panel__head">
+            <div>
+                <p class="section-heading__eyebrow">Deal Record</p>
+                <h1 class="account-page-title">Deal Finalized</h1>
+                <p class="account-page-subtitle mb-0">A clean record users can trust when reviewing an accepted agreement.</p>
+            </div>
+            <span class="status-pill {% if deal.status == 'completed' %}status-pill--delivered{% elif deal.status == 'cancelled' %}status-pill--cancelled{% else %}status-pill--pending{% endif %}">
+                {{ deal.status|title }}
+            </span>
+        </div>
+
+        <div class="account-list-card">
+            <table class="detail-table">
+                <tbody>
+                    <tr>
+                        <th>Item</th>
+                        <td>{{ deal.offer.room.listing.title }}</td>
+                    </tr>
+                    <tr>
+                        <th>Final Price</th>
+                        <td>₹{{ deal.offer.amount }}</td>
+                    </tr>
+                    <tr>
+                        <th>Buyer</th>
+                        <td>{{ deal.offer.room.buyer.username }}</td>
+                    </tr>
+                    <tr>
+                        <th>Seller</th>
+                        <td>{{ deal.offer.room.seller.username }}</td>
+                    </tr>
+                    <tr>
+                        <th>Date</th>
+                        <td>{{ deal.created_at|date:"F d, Y, h:i a" }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="empty-state empty-state--md">
+            <div class="empty-state__art">🔒</div>
+            <h3>Secure next steps</h3>
+            <p>Coordinate pickup, delivery, and proof of payment in chat so the transaction stays clear for both sides.</p>
+            <div class="d-flex gap-2">
+                <a href="{% url 'chat_room' deal.offer.room.id %}" class="btn btn-secondary">Back To Chat</a>
+                <a href="{% url 'deal_list' %}" class="btn btn-primary">All Deals</a>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

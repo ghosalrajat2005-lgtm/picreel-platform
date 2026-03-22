@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}Chat - {{ room.listing.title }}{% endblock %}
+
+{% block content %}
+<div class="account-shell">
+    <div class="chat-app">
+        <section class="surface-panel chat-panel chat-container">
+            <header class="chat-panel__head">
+                <div class="chat-partner-row">
+                    <div class="chat-avatar" aria-hidden="true">{{ chat_partner.username|first|upper }}</div>
+                    <div class="chat-partner-meta">
+                        <h1>{{ room.listing.title }}</h1>
+                        <div class="chat-presence">
+                            <span>{% if user == room.buyer %}{{ room.seller.username }}{% else %}{{ room.buyer.username }}{% endif %}</span>
+                            {% if chat_partner_is_online %}
+                                <span class="presence-dot online"></span>
+                                <span>Online now</span>
+                            {% else %}
+                                <span class="presence-dot"></span>
+                                <span>
+                                    {% if chat_partner_last_seen %}
+                                        Last seen {{ chat_partner_last_seen|timesince }} ago
+                                    {% else %}
+                                        Offline
+                                    {% endif %}
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="chat-history" data-chat-history id="chat-messages">
+                {% if messages %}
+                    <div class="chat-day-break"><span>Conversation</span></div>
+                    {% for msg in messages %}
+                        <div class="message-row {% if msg.sender == user %}message-row--mine{% else %}message-row--other{% endif %}">
+                            <article class="message-bubble message-box {% if msg.sender == user %}message-bubble--mine{% else %}message-bubble--other{% endif %}">
+                                <div class="message-bubble__author">{% if msg.sender == user %}You{% else %}{{ msg.sender.username }}{% endif %}</div>
+                                <div class="message-bubble__body">{{ msg.body }}</div>
+                                <div class="message-bubble__meta">{{ msg.created_at|date:"h:i A" }}</div>
+                            </article>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state empty-state--spaced">
+                        <div class="empty-state__art">💬</div>
+                        <h3>Start the conversation</h3>
+                        <p>Ask about condition, delivery, or price to make this deal feel safe and real.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="chat-composer">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="chat-composer__bar">
+                        <textarea
+                            name="body"
+                            rows="1"
+                            required
+                            placeholder="Type a message"
+                            class="chat-input"
+                            data-chat-input
+                            data-autogrow
+                        ></textarea>
+                        <button type="submit" class="btn btn-primary">Send</button>
+                    </div>
+                    <div class="chat-composer__status" data-chat-status>Press Enter or tap send</div>
+                </form>
+            </div>
+        </section>
+
+        <aside class="surface-panel offer-panel offer-box">
+            <header class="offer-panel__head">
+                <p class="section-heading__eyebrow">Negotiation</p>
+                <h2 class="account-page-title">Offers</h2>
+            </header>
+
+            {% if not pending_offer_exists %}
+                <div class="offer-form-card">
+                    <h3 class="mb-2">Make an offer</h3>
+                    <form action="{% url 'offers:create_offer' room.id %}" method="post">
+                        {% csrf_token %}
+                        {{ offer_form.as_p }}
+                        <button type="submit" class="btn btn-primary w-100">Submit Offer</button>
+                    </form>
+                </div>
+            {% else %}
+                <div class="offer-form-card">
+                    <div class="empty-state empty-state--compact">
+                        <div class="empty-state__art">⏳</div>
+                        <h3>Pending offer active</h3>
+                        <p>Resolve the current offer before creating a new one to keep negotiation clear.</p>
+                    </div>
+                </div>
+            {% endif %}
+
+            <div class="offer-history">
+                {% if offers %}
+                    {% for offer in offers %}
+                        <article class="offer-card {% if offer.status == 'pending' %}offer-card--pending{% elif offer.status == 'accepted' %}offer-card--accepted{% else %}offer-card--other{% endif %}">
+                            <div class="offer-card__top">
+                                <strong>₹{{ offer.amount }}</strong>
+                                <span class="status-pill {% if offer.status == 'accepted' %}status-pill--delivered{% elif offer.status == 'pending' %}status-pill--pending{% else %}status-pill--cancelled{% endif %}">
+                                    {{ offer.get_status_display }}
+                                </span>
+                            </div>
+                            <p class="mb-1">{{ offer.proposer.username }} • {{ offer.created_at|date:"M d, h:i A" }}</p>
+                            {% if offer.note %}
+                                <p class="mb-2">"{{ offer.note }}"</p>
+                            {% endif %}
+
+                            {% if offer.status == 'pending' and user != offer.proposer %}
+                                <div class="offer-actions mt-3">
+                                    <form action="{% url 'offers:accept_offer' offer.id %}" method="post" class="offer-action-form">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-primary w-100 btn-sm">Accept</button>
+                                    </form>
+                                    <button class="btn btn-secondary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#counterForm{{ offer.id }}" aria-expanded="false">Counter</button>
+                                    <form action="{% url 'offers:reject_offer' offer.id %}" method="post" class="offer-action-form">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-secondary w-100 btn-sm">Reject</button>
+                                    </form>
+                                </div>
+                                <div class="collapse mt-3" id="counterForm{{ offer.id }}">
+                                    <div class="offer-form-card offer-form-card--flush">
+                                        <form action="{% url 'offers:counter_offer' offer.id %}" method="post">
+                                            {% csrf_token %}
+                                            {{ offer_form.as_p }}
+                                            <button type="submit" class="btn btn-primary w-100 btn-sm">Submit Counter</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </article>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">
+                        <div class="empty-state__art">💸</div>
+                        <h3>No offers yet</h3>
+                        <p>Offers will appear here as soon as one side starts the price negotiation.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}

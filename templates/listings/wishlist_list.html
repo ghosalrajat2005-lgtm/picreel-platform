@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Wishlist - PICREEL{% endblock %}
+
+{% block content %}
+<div class="account-shell">
+    <section class="account-panel">
+        <div class="account-panel__head">
+            <div>
+                <p class="section-heading__eyebrow">Wishlist</p>
+                <h1 class="account-page-title">Saved Items</h1>
+                <p class="account-page-subtitle mb-0">A proper personal wishlist grid with quick remove and product navigation.</p>
+            </div>
+            <a href="{% url 'profile_hub' %}" class="btn btn-secondary">Back To Account</a>
+        </div>
+
+        {% if listings %}
+            <div class="wishlist-grid">
+                {% for listing in listings %}
+                    <article class="wishlist-item-card">
+                        <div class="wishlist-item-card__media">
+                            {% if listing.primary_image and listing.primary_image.image_url %}
+                                <img src="{{ listing.primary_image.image_url }}" alt="{{ listing.title }}">
+                            {% else %}
+                                <div class="account-muted">No image</div>
+                            {% endif %}
+                        </div>
+                        <div class="wishlist-item-card__body">
+                            <h3 class="wishlist-item-card__title">{{ listing.title }}</h3>
+                            <p class="mb-2">₹{{ listing.price }} • {{ listing.seller.username }}</p>
+                            <div class="wishlist-item-card__actions">
+                                <a class="btn btn-primary btn-sm" href="{% url 'listing_detail' listing.id %}">Open Product</a>
+                                <form method="post" action="{% url 'toggle_wishlist' listing.id %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{% url 'wishlist_list' %}">
+                                    <button type="submit" class="btn btn-secondary btn-sm">Remove</button>
+                                </form>
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="account-list-card">
+                <h3 class="mb-1">Your wishlist is empty</h3>
+                <p class="mb-3">Save products you love so your account starts to feel tailored to you.</p>
+                <a href="{% url 'listing_list' %}" class="btn btn-primary">Browse Marketplace</a>
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

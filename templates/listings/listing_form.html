@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Create Listing - PICREEL{% endblock %}
+
+{% block content %}
+<div class="account-shell">
+    <section class="account-panel account-panel--form">
+        <div class="account-panel__head">
+            <div>
+                <p class="section-heading__eyebrow">Seller Studio</p>
+                <h1 class="account-page-title">Create Listing</h1>
+                <p class="account-page-subtitle mb-0">Strong photos, realistic pricing, and clear copy make buyers trust your product faster.</p>
+            </div>
+        </div>
+
+        <div class="account-list-card">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="{{ form.title.id_for_label }}">Title</label>
+                    {{ form.title }}
+                    {% if form.title.errors %}<div class="small mt-1">{{ form.title.errors }}</div>{% endif %}
+                </div>
+                <div class="mb-3">
+                    <label for="{{ form.description.id_for_label }}">Description</label>
+                    {{ form.description }}
+                    {% if form.description.errors %}<div class="small mt-1">{{ form.description.errors }}</div>{% endif %}
+                </div>
+                <div class="mb-3">
+                    <label for="{{ form.price.id_for_label }}">Asking Price (INR)</label>
+                    {{ form.price }}
+                    {% if form.price.errors %}<div class="small mt-1">{{ form.price.errors }}</div>{% endif %}
+                </div>
+                <div class="mb-4">
+                    <label for="{{ form.images.id_for_label }}">Product Images</label>
+                    {{ form.images }}
+                    {% if form.images.errors %}<div class="small mt-1">{{ form.images.errors }}</div>{% endif %}
+                    <div class="form-text">Images open in a premium lightbox on the buyer side, so clear uploads matter.</div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 btn-lg">Publish Listing</button>
+            </form>
+        </div>
+    </section>
+</div>
+{% endblock %}

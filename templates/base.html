@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PICREEL - Smart Marketplace</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'branding/picreel-icon.svg' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    <link rel="stylesheet" href="{% static 'css/elite.css' %}">
+    <!-- Elite CSS now loaded globally -->
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    <nav class="site-nav">
+        <div class="container site-nav__inner">
+            <!-- LEFT: Hamburger & Logo -->
+            <div class="site-nav__left nav-inline-group">
+                <button type="button" id="sidebar-toggle-btn" class="sidebar-toggle-btn" aria-label="Open sidebar">
+                    ☰
+                </button>
+                <a href="/" class="site-brand">
+                    <img src="{% static 'branding/picreel-logo-dark.svg' %}" alt="PICREEL">
+                </a>
+            </div>
+
+            <!-- CENTER: Search bar -->
+            <form class="site-search center-search" action="{% url 'listing_list' %}" method="get" role="search">
+                <span class="site-search__icon" aria-hidden="true">⌕</span>
+                <input
+                    id="global-search-input"
+                    type="search"
+                    name="q"
+                    class="site-search__input"
+                    placeholder="Search deals, gadgets, food, courses..."
+                    value="{{ request.GET.q|default:'' }}"
+                >
+                <button type="button" class="search-clear-btn" aria-label="Clear search" onclick="document.getElementById('global-search-input').value=''; document.getElementById('global-search-input').focus();">
+                    ✕
+                </button>
+            </form>
+
+            <!-- RIGHT: Actions -->
+            <div class="site-nav__right nav-inline-group nav-inline-group--end">
+                <a class="icon-link" href="{% url 'cart_view' %}" aria-label="Cart">
+                    🛒 {% if total_cart_items %}<span class="icon-badge">{{ total_cart_items }}</span>{% endif %}
+                </a>
+                {% if user.is_authenticated %}
+                <a class="icon-link" href="{% url 'notifications' %}" aria-label="Notifications">
+                    🔔 {% if nav_unread_notifications_count %}<span class="icon-badge">{{ nav_unread_notifications_count }}</span>{% endif %}
+                </a>
+                
+                <div class="dropdown profile-menu">
+                    <button class="profile-menu__trigger profile-menu__trigger--icon" type="button" data-dropdown-target="#profileDropdown" aria-expanded="false">
+                        <span class="profile-menu__avatar profile-menu__avatar--compact">
+                            {{ user.username|first|upper }}
+                        </span>
+                    </button>
+                    <div class="dropdown-menu profile-menu__dropdown dropdown-menu--compact" id="profileDropdown">
+                        <a class="dropdown-item" href="{% url 'profile_hub' %}">Profile</a>
+                        <a class="dropdown-item" href="{% url 'order_history' %}">Orders</a>
+                        <form method="post" action="{% url 'logout' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="dropdown-item dropdown-item--button">Logout</button>
+                        </form>
+                    </div>
+                </div>
+                {% else %}
+                <a class="btn btn-primary btn-sm" href="{% url 'login' %}">Login</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- SIDEBAR DRAWER & OVERLAY -->
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+    <aside id="sidebar-drawer" class="sidebar-drawer">
+        <div class="sidebar-header">
+            {% if user.is_authenticated %}
+                <div class="sidebar-profile">
+                    <div class="sidebar-avatar">{{ user.username|first|upper }}</div>
+                    <div class="sidebar-user-info">
+                        <strong>{{ user.username }}</strong>
+                        <small>Trust {{ user.trust_score|default:"New" }}</small>
+                    </div>
+                </div>
+            {% else %}
+                <div class="sidebar-profile sidebar-profile--full">
+                    <a href="{% url 'login' %}" class="btn btn-primary sidebar-login-btn">Login</a>
+                </div>
+            {% endif %}
+            <button class="sidebar-close-btn" id="sidebar-close-btn">&times;</button>
+        </div>
+        
+        <div class="sidebar-content">
+            <h4 class="sidebar-section-title">MAIN</h4>
+            <a href="{% url 'listing_list' %}" class="sidebar-link">Home</a>
+            <a href="{% url 'listing_list' %}#market-categories" class="sidebar-link">Categories</a>
+            <a href="{% url 'deal_list' %}" class="sidebar-link">Deals</a>
+
+            <h4 class="sidebar-section-title">USER</h4>
+            <a href="{% if user.is_authenticated %}{% url 'profile_hub' %}{% else %}{% url 'login' %}{% endif %}" class="sidebar-link">Profile</a>
+            <a href="{% if user.is_authenticated %}{% url 'order_history' %}{% else %}{% url 'login' %}{% endif %}" class="sidebar-link">Orders</a>
+            <a href="{% url 'wishlist_list' %}" class="sidebar-link">Wishlist</a>
+
+            <h4 class="sidebar-section-title">SOCIAL</h4>
+            <a href="{% url 'chat_list' %}" class="sidebar-link">Chats</a>
+            <a href="{% if user.is_authenticated %}{% url 'notifications' %}{% else %}{% url 'login' %}{% endif %}" class="sidebar-link">Notifications</a>
+
+            <h4 class="sidebar-section-title">EXTRA</h4>
+            <a href="{% if user.is_authenticated %}{% url 'settings_page' %}{% else %}{% url 'login' %}{% endif %}" class="sidebar-link">Settings</a>
+            {% if user.is_authenticated %}
+            <form method="post" action="{% url 'logout' %}" class="sidebar-logout-form">
+                {% csrf_token %}
+                <button type="submit" class="sidebar-link sidebar-btn-logout">Logout</button>
+            </form>
+            {% endif %}
+        </div>
+    </aside>
+
+    <main class="container page-shell {% block page_shell_class %}{% endblock %}">
+        {% if messages %}
+            <div class="flash-stack" aria-live="polite" aria-atomic="true">
+                {% for message in messages %}
+                    <div
+                        class="flash-message flash-message--{{ message.tags|default:'info' }}"
+                        data-flash-message
+                        role="status"
+                    >
+                        <div class="flash-message__content">
+                            <strong class="flash-message__title">
+                                {% if 'success' in message.tags %}
+                                    Success
+                                {% elif 'error' in message.tags %}
+                                    Error
+                                {% elif 'warning' in message.tags %}
+                                    Warning
+                                {% else %}
+                                    Info
+                                {% endif %}
+                            </strong>
+                            <p class="flash-message__text">{{ message }}</p>
+                        </div>
+                        <button
+                            type="button"
+                            class="flash-message__close"
+                            data-flash-close
+                            aria-label="Dismiss notification"
+                        >
+                            ×
+                        </button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <nav class="mobile-bottom-nav" aria-label="Mobile app navigation">
+        <a class="mobile-bottom-nav__item" href="{% url 'listing_list' %}">
+            <span class="mobile-bottom-nav__icon" aria-hidden="true">🏠</span>
+            <span>Home</span>
+        </a>
+        <button class="mobile-bottom-nav__item" type="button" data-mobile-search>
+            <span class="mobile-bottom-nav__icon" aria-hidden="true">🔍</span>
+            <span>Search</span>
+        </button>
+        <a class="mobile-bottom-nav__item" href="{% url 'wishlist_list' %}">
+            <span class="mobile-bottom-nav__icon" aria-hidden="true">❤️</span>
+            <span>Wishlist</span>
+        </a>
+        <a class="mobile-bottom-nav__item" href="{% url 'chat_list' %}">
+            <span class="mobile-bottom-nav__icon" aria-hidden="true">💬</span>
+            <span>Chats</span>
+        </a>
+        {% if user.is_authenticated %}
+            <a class="mobile-bottom-nav__item" href="{% url 'notifications' %}">
+                <span class="mobile-bottom-nav__icon" aria-hidden="true">🔔</span>
+                <span>Alerts {{ nav_unread_notifications_count|default:0 }}</span>
+            </a>
+        {% endif %}
+        <a class="mobile-bottom-nav__item" href="{% url 'cart_view' %}">
+            <span class="mobile-bottom-nav__icon" aria-hidden="true">🛒</span>
+            <span>Cart {{ total_cart_items|default:0 }}</span>
+        </a>
+    </nav>
+
+    <script src="{% static 'js/app.js' %}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const toggleBtn = document.getElementById('sidebar-toggle-btn');
+            const closeBtn = document.getElementById('sidebar-close-btn');
+            const sidebar = document.getElementById('sidebar-drawer');
+            const overlay = document.getElementById('sidebar-overlay');
+
+            function openSidebar() {
+                if(sidebar) sidebar.classList.add('active');
+                if(overlay) overlay.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeSidebar() {
+                if(sidebar) sidebar.classList.remove('active');
+                if(overlay) overlay.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+
+            if(toggleBtn) toggleBtn.addEventListener('click', openSidebar);
+            if(closeBtn) closeBtn.addEventListener('click', closeSidebar);
+            if(overlay) overlay.addEventListener('click', closeSidebar);
+
+            // Elite UI: Intersection Observer for scroll animations
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px 0px -50px 0px',
+                threshold: 0.1
+            };
+            const fadeObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.market-status-card, .category-chip, .category-rail, .product-lane, .listing-card, .order-card').forEach(el => {
+                el.classList.add('fade-in-section');
+                fadeObserver.observe(el);
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}My Deals - PICREEL{% endblock %}
+
+{% block content %}
+<div class="account-shell">
+    <section class="account-panel">
+        <div class="account-panel__head">
+            <div>
+                <p class="section-heading__eyebrow">Deals</p>
+                <h1 class="account-page-title">Secure Deal History</h1>
+                <p class="account-page-subtitle mb-0">Closed negotiations should look reliable enough for real-money transactions.</p>
+            </div>
+        </div>
+
+        {% if deals %}
+            <div class="deal-grid">
+                {% for deal in deals %}
+                    <article class="deal-card">
+                        <h3 class="mb-1">{{ deal.offer.room.listing.title }}</h3>
+                        <p class="mb-2">Agreed price: ₹{{ deal.offer.amount }}</p>
+                        <div class="d-flex gap-2 align-items-center mb-3 deal-card__meta-row">
+                            <span class="status-pill {% if deal.status == 'completed' %}status-pill--delivered{% elif deal.status == 'cancelled' %}status-pill--cancelled{% else %}status-pill--pending{% endif %}">
+                                {{ deal.status|title }}
+                            </span>
+                            <span class="account-muted">{{ deal.created_at|date:"M d, Y" }}</span>
+                        </div>
+                        <a href="{% url 'deal_detail' deal.id %}" class="btn btn-primary btn-sm">View Details</a>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-state__art">🤝</div>
+                <h3>No completed deals yet</h3>
+                <p>Once conversations turn into accepted offers, your trusted deal history will appear here.</p>
+                <a href="{% url 'listing_list' %}" class="btn btn-primary">Explore Products</a>
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
